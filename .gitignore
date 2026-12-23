@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+build/
+dist/
+*.egg-info/
+cutea/_lib/*.so
+cutea/_lib/*.dylib
+cutea/_lib/*.building
+cutea-bin
+logs/
+slurm/
+weights/*.bin

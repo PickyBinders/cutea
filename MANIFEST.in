@@ -1,0 +1,8 @@
+include README.md
+include pyproject.toml
+include setup.py
+include src/*.h
+include src/*.cuh
+include src/*.cu
+include src/*.cpp
+recursive-exclude cutea/_lib *.so *.dylib *.building
