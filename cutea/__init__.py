@@ -8,8 +8,11 @@ from dataclasses import dataclass
 from typing import Sequence
 
 from ._backend import (
+    DEFAULT_WEIGHT_REPO,
+    DEFAULT_WEIGHT_URL,
     cpu_thread_count,
     cuda_device_count,
+    download_weights,
     has_cuda,
     load_backend,
     resolve_weights,
@@ -18,11 +21,14 @@ from ._backend import (
 __version__ = "0.1.0"
 __all__ = [
     "__version__",
+    "DEFAULT_WEIGHT_REPO",
+    "DEFAULT_WEIGHT_URL",
     "Converter",
     "TeaResult",
     "has_cuda",
     "cuda_device_count",
     "cpu_thread_count",
+    "download_weights",
     "resolve_weights",
     "convert_sequences",
     "convert_fasta",

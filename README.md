@@ -32,18 +32,13 @@
 
 ```bash
 # Builds the CPU backend always, plus the CUDA backend if nvcc is available
-pip install .
+pip install git+https://github.com/PickyBinders/cutea.git
 
 # CPU-only build (no CUDA toolkit required)
-CUTEA_NO_CUDA=1 pip install .
+CUTEA_NO_CUDA=1 pip install git+https://github.com/PickyBinders/cutea.git
 ```
 
-> **Weights:** Export the TEA model weights once (requires PyTorch + `transformers`):
-> ```bash
-> python export_weights.py --out weights/cutea_esm2_650m_fp4.bin \
->   --calib-fasta /path/to/calibration.aa.fasta.gz --calib-n 64
-> ```
-> Set `CUTEA_WEIGHTS=/path/to/cutea_esm2_650m_fp4.bin` or place the file at `~/.cache/cutea/cutea_esm2_650m_fp4.bin` to omit `--weights`.
+Pre-exported calibrated weights (`1.25 GiB`) are downloaded automatically on first run from [PickyBinders/cutea](https://huggingface.co/PickyBinders/cutea) into `~/.cache/cutea/` (SHA-256 verified). On offline compute nodes, pre-fetch once on a login node with `cutea --download-weights`, or point `CUTEA_WEIGHTS` to a local `.bin` file.
 
 ---
 
@@ -52,7 +47,7 @@ CUTEA_NO_CUDA=1 pip install .
 ### CLI
 
 ```bash
-# Auto-selects CUDA GPU if available, otherwise falls back to multi-threaded CPU
+# Auto-downloads weights on first run; uses CUDA GPU if available, else multi-threaded CPU
 cutea -f input.aa.fa -o output.tea.fa
 
 # Multi-GPU (length-balanced sharding across all visible GPUs)
@@ -61,7 +56,8 @@ cutea -f input.aa.fa -o output.tea.fa --gpus=all
 # Explicit CPU execution
 cutea -f input.aa.fa -o output.tea.fa --device=cpu --threads=16
 
-# Show detected backends
+# Pre-download weights or inspect detected backends
+cutea --download-weights
 cutea --info
 ```
 
@@ -70,7 +66,7 @@ cutea --info
 ```python
 import cutea
 
-with cutea.Converter(weights="weights/cutea_esm2_650m_fp4.bin") as conv:
+with cutea.Converter() as conv:
     # In-memory sequences
     for r in conv.convert_sequences(["MKTAYIAKQRQISFVKSHFSRQLEERLGLIEVQ"]):
         print(r.sequence, f"TH={r.entropy:.3f}", f"TL={r.likelihood:.3f}")
@@ -114,9 +110,15 @@ Nearly all of the ~1.0% residue differences under `int8-dh256` occur on high-ent
 - **CPU (`src/cutea_cpu.cpp`)**:
   - Single portable binary with runtime SIMD dispatch: **AVX-512 VNNI** (`6×64` zero-spill outer-product `vpdpbusd` microkernel, `14.7×` scaling 1→16 cores), **AVX2 + FMA** (`4×16`), **ARM64 NEON dotprod**, and portable C++17 OpenMP fallback.
   - Zero external BLAS dependencies; weights unpack and pre-pack in parallel at load time (~0.65 s).
-- **Build environment variables**:
+- **Build & weight environment variables**:
   - `CUTEA_NO_CUDA=1` — skip CUDA compilation.
   - `CUTEA_CUDA_ARCHS="80 89 90"` — customize target SM architectures (default: Ampere, Ada, Hopper + PTX).
+  - `CUTEA_WEIGHTS` / `CUTEA_CACHE_DIR` / `CUTEA_OFFLINE=1` — override weight path, cache directory, or disable auto-download.
   - Offline / cluster install: `pip install --no-build-isolation --no-deps .`
+- **Re-exporting weights from scratch** (requires PyTorch + `transformers`; `--calib-fasta` accepts any protein `.fa`/`.fasta.gz` with ≥64 diverse sequences):
+  ```bash
+  python export_weights.py --out weights/cutea_esm2_650m_fp4.bin \
+    --calib-fasta any_proteins.fasta.gz --calib-n 64
+  ```
 
 </details>
