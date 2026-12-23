@@ -39,7 +39,7 @@ def write_aligned(f, arr: np.ndarray) -> int:
 
 
 def export_weights(output_path: Path, *, use_fp4: bool = True, tea_path: str | None = None,
-                   local_files_only: bool = True, calib_fasta: Path | None = None, calib_n: int = 64):
+                   local_files_only: bool = False, calib_fasta: Path | None = None, calib_n: int = 64):
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     if use_fp4 and device.type != "cuda":
         raise RuntimeError("4-bit FP4 export requires a CUDA GPU (matching tea_convert)")
@@ -248,10 +248,10 @@ def main():
     p.add_argument("--tea-path", type=str, default=None, help="Optional local path to TEA head directory")
     p.add_argument("--calib-fasta", type=Path, default=None, help="Optional FASTA(.gz) for SmoothQuant calibration (writes v2 binary)")
     p.add_argument("--calib-n", type=int, default=64, help="Number of calibration sequences (default: 64)")
-    p.add_argument("--online", action="store_true", help="Allow HuggingFace network access")
+    p.add_argument("--offline", action="store_true", help="Restrict HuggingFace loading to local cache only")
     args = p.parse_args()
     export_weights(args.out, use_fp4=not args.no_fp4, tea_path=args.tea_path,
-                   local_files_only=not args.online, calib_fasta=args.calib_fasta, calib_n=args.calib_n)
+                   local_files_only=args.offline, calib_fasta=args.calib_fasta, calib_n=args.calib_n)
 
 
 if __name__ == "__main__":
