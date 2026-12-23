@@ -16,10 +16,10 @@ for a in "$@"; do
   esac
 done
 
-# Locate nvcc if not on PATH (e.g. sciCORE EasyBuild CUDA modules)
+# Locate nvcc if not on PATH
 if ! command -v nvcc >/dev/null 2>&1; then
-  for d in /scicore/soft/easybuild/apps/CUDA/12.8.0 /scicore/soft/easybuild/apps/CUDA/12.6.0 /scicore/soft/easybuild/apps/CUDA/12.4.0 /usr/local/cuda; do
-    if [ -x "$d/bin/nvcc" ]; then
+  for d in "${CUDA_HOME:-}" "${CUDA_PATH:-}" /usr/local/cuda; do
+    if [ -n "$d" ] && [ -x "$d/bin/nvcc" ]; then
       export PATH="$d/bin:$PATH"
       export LD_LIBRARY_PATH="$d/lib64:${LD_LIBRARY_PATH:-}"
       break

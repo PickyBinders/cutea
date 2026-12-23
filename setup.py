@@ -24,9 +24,6 @@ SRC_DIR = ROOT / "src"
 PKG_LIB_DIR = ROOT / "cutea" / "_lib"
 
 CUDA_SEARCH_DIRS = (
-    "/scicore/soft/easybuild/apps/CUDA/12.8.0",
-    "/scicore/soft/easybuild/apps/CUDA/12.6.0",
-    "/scicore/soft/easybuild/apps/CUDA/12.4.0",
     "/usr/local/cuda",
 )
 
